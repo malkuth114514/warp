@@ -1,0 +1,13 @@
+﻿
+@container (max-width: 33em) {
+  #warpx-panel .wx-cols { flex-direction: column; }
+  #warpx-panel .wx-left { flex: 0 1 auto; max-width: none; max-height: 38%; }
+  #warpx-panel .wx-acts button { padding: .1em .38em; font-size: .82em; }
+  #warpx-panel .wx-status { font-size: .84em; }
+}
+@container (max-width: 24em) {
+  #warpx-panel .wx-dock-main { grid-template-columns: 1fr; }
+  #warpx-panel .wx-ver { display: none; }
+  #warpx-panel .wx-disc { display: none; }
+}
+

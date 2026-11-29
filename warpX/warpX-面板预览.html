@@ -1,0 +1,737 @@
+﻿<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>warpX 面板 · 改后预览</title>
+<style>
+html,body{margin:0;height:100%;}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f2f4f7;color:#1f2937;}
+.mock{max-width:820px;margin:0 auto;padding:28px 24px;}
+.mock h1{font-size:18px;margin:0 0 4px;}
+.mock .sub{color:#6b7280;font-size:13px;margin-bottom:18px;}
+.q{background:#fff;border:1px solid #e3e7ee;border-radius:8px;padding:14px 16px;margin-bottom:12px;}
+.q .t{font-size:14px;margin-bottom:8px;}
+.q label{display:block;font-size:13px;color:#374151;padding:3px 0;}
+</style>
+<style>
+
+#warpx-panel,
+#warpx-panel * { box-sizing: border-box; }
+
+#warpx-panel {
+  --wx-alpha: .7;
+  --wx-line: rgba(70, 88, 114, .85);
+  --wx-line-soft: rgba(48, 60, 80, .9);
+  --wx-bg-0: #0b0f18;
+  --wx-bg-1: #131926;
+  --wx-bg-2: #1a2230;
+  --wx-text: #e6edf3;
+  --wx-dim: #93a1b3;
+  --wx-accent: #6cb2ff;
+  --wx-ok: #37c08a;
+  --wx-warn: #e0a63c;
+  --wx-err: #ee7382;
+  --wx-radius: .55em;
+  position: fixed;
+  z-index: 2147483647;
+  display: none;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(61, 126, 232, .18), transparent 62%),
+    rgba(20, 24, 36, var(--wx-alpha));
+  backdrop-filter: blur(6px);
+  color: var(--wx-text);
+  border: 1px solid var(--wx-line);
+  border-radius: var(--wx-radius);
+  box-shadow: 0 .6em 2em rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: var(--wx-fs, 12px);
+  line-height: 1.5;
+  text-align: left;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  opacity: 0;
+  transform: translateY(-12px) scale(.96);
+  transform-origin: top right;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2, .7, .3, 1), border-radius .2s ease;
+}
+#warpx-panel.wx-open { opacity: 1; transform: none; }
+#warpx-panel.wx-animating {
+  transition: opacity .16s ease,
+    transform .18s cubic-bezier(.2, .7, .3, 1),
+    width .18s ease, height .18s ease, left .18s ease, top .18s ease,
+    border-radius .2s ease;
+}
+#warpx-panel.wx-dragging,
+#warpx-panel.wx-resizing { user-select: none; -webkit-user-select: none; transition: none; }
+#warpx-panel.wx-resizing,
+#warpx-panel.wx-resizing * { cursor: inherit !important; }
+
+#warpx-panel .wx-header {
+  flex: 0 0 auto;
+  padding: .42em .45em .3em .7em;
+  background: rgba(255, 255, 255, .035);
+  border-bottom: 1px solid var(--wx-line-soft);
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+#warpx-panel .wx-head-row { display: flex; align-items: center; gap: .4em; min-width: 0; }
+#warpx-panel .wx-title {
+  flex: 0 0 auto;
+  color: var(--wx-accent);
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+#warpx-panel .wx-ver { color: var(--wx-dim); font-weight: 600; font-size: .78em; margin-left: .2em; }
+#warpx-panel .wx-acts {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: .25em;
+}
+#warpx-panel .wx-acts button {
+  flex: 0 0 auto;
+  padding: .1em .5em;
+  font-size: .88em;
+  min-height: 1.8em;
+  border-radius: 999px;
+}
+#warpx-panel .wx-acts button[data-act="start"] {
+  background: rgba(61, 126, 232, .2);
+  border-color: rgba(108, 178, 255, .5);
+  color: #dbeaff;
+  font-weight: 600;
+}
+#warpx-panel .wx-acts button[data-act="start"]:hover:not(:disabled) { background: rgba(61, 126, 232, .34); }
+#warpx-panel .wx-acts button[data-act="submit"] { color: #ffe3b8; border-color: rgba(224, 166, 60, .38); }
+#warpx-panel .wx-acts button[data-act="pause"],
+#warpx-panel .wx-acts button[data-act="reset"] { color: #9fb0c4; background: rgba(255, 255, 255, .03); }
+#warpx-panel .wx-acts.wx-tight button { padding: .08em .36em; font-size: .84em; }
+#warpx-panel .wx-acts.wx-tight2 button { padding: .04em .22em; font-size: .78em; }
+#warpx-panel .wx-disc-row { margin-top: .22em; min-width: 0; }
+#warpx-panel .wx-disc {
+  display: block;
+  min-width: 0;
+  color: #61707f;
+  font-size: .72em;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#warpx-panel .wx-ico {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: .4em;
+  color: var(--wx-dim);
+  font-size: .95em;
+  line-height: 1;
+  cursor: pointer;
+}
+#warpx-panel .wx-ico:hover:not(:disabled) { background: rgba(124, 196, 255, .12); border-color: rgba(124, 196, 255, .3); color: #cfe7ff; }
+#warpx-panel .wx-close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: .4em;
+  cursor: pointer;
+  color: var(--wx-dim);
+  line-height: 1;
+}
+#warpx-panel .wx-close:hover { background: rgba(238, 115, 130, .14); color: var(--wx-err); }
+
+/* 最小化：缩成一条小长条 */
+#warpx-panel .wx-mini { display: none; align-items: center; gap: .4em; min-width: 0; }
+#warpx-panel .wx-mini-dot {
+  flex: 0 0 auto;
+  width: .5em;
+  height: .5em;
+  border-radius: 50%;
+  background: #1b9b73;
+  box-shadow: 0 0 0 0 rgba(27, 155, 115, .55);
+  animation: wx-pulse 2s ease-out infinite;
+}
+@keyframes wx-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(27, 155, 115, .55); }
+  70% { box-shadow: 0 0 0 .5em rgba(27, 155, 115, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(27, 155, 115, 0); }
+}
+#warpx-panel .wx-mini-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #b4c0cf;
+  font-size: .9em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#warpx-panel.wx-minimized { border-radius: 999px; }
+#warpx-panel.wx-minimized .wx-head-row,
+#warpx-panel.wx-minimized .wx-disc-row,
+#warpx-panel.wx-minimized .wx-body,
+#warpx-panel.wx-minimized .wx-dock,
+#warpx-panel.wx-minimized .wx-grip { display: none; }
+#warpx-panel.wx-minimized .wx-header { border-bottom: none; padding: .3em .55em; }
+#warpx-panel.wx-minimized .wx-mini { display: flex; }
+
+#warpx-panel .wx-body { flex: 1 1 auto; min-height: 0; display: flex; padding: .5em .55em; }
+#warpx-panel .wx-cols { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; gap: .55em; }
+
+#warpx-panel .wx-left {
+  flex: 0 1 42%;
+  min-width: 0;
+  max-width: 22em;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(9, 12, 19, .55);
+  border: 1px solid var(--wx-line-soft);
+  border-radius: var(--wx-radius);
+  overflow: hidden;
+}
+#warpx-panel .wx-left-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3em;
+  padding: .32em .5em;
+  color: #cfe3ff;
+  font-weight: 600;
+  font-size: .92em;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--wx-line-soft);
+  background: rgba(255, 255, 255, .03);
+}
+#warpx-panel .wx-count {
+  min-width: 1.9em;
+  padding: 0 .35em;
+  border-radius: 999px;
+  background: rgba(108, 178, 255, .16);
+  color: var(--wx-accent);
+  font-weight: 700;
+  font-size: .86em;
+  text-align: center;
+}
+#warpx-panel .wx-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+#warpx-panel .wx-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 4em;
+  padding: .6em;
+  color: #6b7a8c;
+  font-size: .92em;
+}
+/* 固定表格布局：列宽由 CSS 定死，题干列吃掉剩余宽度。
+   原来是 auto 布局 + 答案列 max-width:7.5em，面板一窄题干列会被挤成一字一行 */
+#warpx-panel .wx-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9em; }
+#warpx-panel .wx-table th:nth-child(1),
+#warpx-panel .wx-table td:nth-child(1) { width: 2.6em; }
+#warpx-panel .wx-table th:nth-child(3),
+#warpx-panel .wx-table td:nth-child(3) { width: 6.5em; }
+#warpx-panel .wx-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #182030;
+  padding: .3em .45em;
+  text-align: left;
+  border-bottom: 1px solid var(--wx-line);
+  font-weight: 600;
+  font-size: .86em;
+  letter-spacing: .02em;
+  color: #a9b8ca;
+  white-space: nowrap;
+}
+#warpx-panel .wx-table td { padding: .28em .45em; border-bottom: 1px solid rgba(30, 38, 51, .75); vertical-align: top; word-break: break-word; }
+#warpx-panel .wx-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, .02); }
+#warpx-panel .wx-table tbody tr:hover { background: rgba(108, 178, 255, .07); }
+#warpx-panel .wx-table td:first-child { color: var(--wx-dim); text-align: right; white-space: nowrap; }
+#warpx-panel .wx-table th:last-child,
+#warpx-panel .wx-table td:last-child { color: var(--wx-ok); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#warpx-panel .wx-right { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#warpx-panel .wx-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding-right: .3em; overscroll-behavior: contain; }
+#warpx-panel .wx-scroll::-webkit-scrollbar,
+#warpx-panel .wx-table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+#warpx-panel .wx-scroll::-webkit-scrollbar-thumb,
+#warpx-panel .wx-table-wrap::-webkit-scrollbar-thumb { background: rgba(124, 196, 255, .25); border-radius: 4px; }
+#warpx-panel .wx-scroll::-webkit-scrollbar-track,
+#warpx-panel .wx-table-wrap::-webkit-scrollbar-track { background: transparent; }
+
+/* 状态条：用 auto-fit 网格，宽度不够时整体换行且每格等宽，
+   避免原来 flex-wrap 把「HAR 23」单独挤到第二行做孤行 */
+#warpx-panel .wx-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.6em, 1fr));
+  gap: .28em;
+  font-size: .9em;
+  margin-bottom: .25em;
+}
+#warpx-panel .wx-status > span {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35em;
+  min-width: 0;
+  padding: .1em .5em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--wx-line-soft);
+  color: var(--wx-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#warpx-panel .wx-status b { color: var(--wx-text); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+#warpx-panel .wx-section {
+  margin-top: .45em;
+  padding: .42em .5em;
+  min-width: 0;
+  background: rgba(255, 255, 255, .022);
+  border: 1px solid var(--wx-line-soft);
+  border-radius: var(--wx-radius);
+}
+#warpx-panel .wx-section-head { display: flex; align-items: center; justify-content: space-between; gap: .5em; cursor: pointer; }
+#warpx-panel .wx-section-title { color: #cfe3ff; font-weight: 600; font-size: .95em; }
+#warpx-panel .wx-toggle {
+  cursor: pointer;
+  color: var(--wx-accent);
+  font-size: .84em;
+  white-space: nowrap;
+  padding: .05em .45em;
+  border-radius: 999px;
+  background: rgba(108, 178, 255, .1);
+}
+#warpx-panel .wx-toggle:hover { background: rgba(108, 178, 255, .2); }
+#warpx-panel .wx-info { color: var(--wx-dim); font-size: .88em; margin: .2em 0 .1em; word-break: break-all; }
+#warpx-panel .wx-muted { color: var(--wx-dim); font-size: .88em; margin-top: .25em; }
+
+#warpx-panel .wx-field { margin-top: .35em; min-width: 0; }
+#warpx-panel .wx-group { margin-top: .45em; min-width: 0; }
+#warpx-panel .wx-group-title { font-size: .9em; color: var(--wx-accent); border-bottom: 1px dashed var(--wx-line-soft); padding-bottom: .1em; word-break: break-all; }
+#warpx-panel .wx-label { display: block; font-size: .88em; color: #a9b8ca; margin-top: .3em; word-break: break-all; }
+#warpx-panel .wx-input,
+#warpx-panel .wx-textarea {
+  width: 100%;
+  min-width: 0;
+  background: var(--wx-bg-0);
+  color: var(--wx-text);
+  border: 1px solid var(--wx-line-soft);
+  border-radius: .45em;
+  padding: .3em .45em;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: .9em;
+  line-height: 1.4;
+  transition: border-color .15s, box-shadow .15s;
+}
+#warpx-panel .wx-textarea { height: 4.5em; resize: vertical; }
+#warpx-panel .wx-input:hover,
+#warpx-panel .wx-textarea:hover { border-color: var(--wx-line); }
+#warpx-panel .wx-input:focus,
+#warpx-panel .wx-textarea:focus { outline: none; border-color: #3d7ee8; box-shadow: 0 0 0 2px rgba(61, 126, 232, .28); }
+#warpx-panel .wx-hint-note { color: #7b8a9c; font-size: .8em; line-height: 1.45; margin: .1em 0 .35em; word-break: break-word; }
+#warpx-panel .wx-check { display: flex; align-items: center; gap: .35em; font-size: .88em; color: #a9b8ca; margin-top: .5em; cursor: pointer; }
+#warpx-panel .wx-check input { margin: 0; accent-color: #3d7ee8; }
+#warpx-panel .wx-hints-fields .wx-input { margin-bottom: .1em; }
+
+/* 通知条移到面板根部（滚动区之外、dock 之上）：始终可见，不再被滚动区裁掉半截 */
+#warpx-panel .wx-banner {
+  flex: 0 0 auto;
+  margin: 0 .55em .35em;
+  padding: .4em .5em;
+  border-radius: .45em;
+  background: #4a2b2b;
+  border: 1px solid #6b3b3b;
+  color: #ffd166;
+  font-size: .9em;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  flex-wrap: wrap;
+}
+#warpx-panel .wx-banner button { padding: .15em .55em; font-size: .95em; border-color: #6b3b3b; background: #5a3333; color: #ffd166; }
+
+#warpx-panel button {
+  font-family: inherit;
+  font-size: 1em;
+  line-height: 1.35;
+  color: var(--wx-text);
+  background: var(--wx-bg-2);
+  border: 1px solid var(--wx-line-soft);
+  border-radius: .45em;
+  padding: .34em .7em;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: background .15s, border-color .15s, color .15s, transform .06s;
+}
+#warpx-panel button:hover:not(:disabled) { background: #263244; border-color: #4f7fc4; }
+#warpx-panel button:active:not(:disabled) { transform: translateY(1px); }
+#warpx-panel button:focus-visible { outline: 2px solid rgba(108, 178, 255, .7); outline-offset: 1px; }
+#warpx-panel button:disabled { opacity: .45; cursor: not-allowed; }
+
+#warpx-panel .wx-dock {
+  flex: 0 0 auto;
+  padding: .4em .55em .5em;
+  border-top: 1px solid var(--wx-line);
+  background: linear-gradient(180deg, rgba(11, 15, 24, .68), rgba(11, 15, 24, .96));
+  display: flex;
+  flex-direction: column;
+  gap: .35em;
+}
+#warpx-panel .wx-dock-line {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: .4em;
+  min-width: 0;
+  font-size: .84em;
+  color: #8fa0b3;
+}
+#warpx-panel .wx-dock-line span[data-har-state] { min-width: 0; word-break: break-word; }
+#warpx-panel .wx-dock-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .28em; }
+#warpx-panel .wx-dock-main { display: grid; grid-template-columns: 1fr 1fr; gap: .35em; }
+#warpx-panel .wx-chip {
+  padding: .12em .6em;
+  font-size: .84em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .045);
+  border-color: var(--wx-line-soft);
+  color: #a9b8ca;
+}
+#warpx-panel .wx-chip:hover:not(:disabled) { color: #dbeaff; background: rgba(108, 178, 255, .14); border-color: rgba(108, 178, 255, .45); }
+#warpx-panel .wx-chip.wx-off { opacity: .5; }
+#warpx-panel .wx-html-acts { display: flex; flex-wrap: wrap; gap: .3em; margin: .1em 0 .35em; }
+#warpx-panel .wx-html-acts .wx-chip { flex: 1 1 auto; white-space: nowrap; }
+#warpx-panel .wx-report {
+  margin: 0;
+  padding: .45em .55em;
+  max-height: min(14em, 42vh);
+  overflow: auto;
+  background: var(--wx-bg-0);
+  border: 1px solid var(--wx-line-soft);
+  border-radius: .45em;
+  color: #a9b8ca;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: .78em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overscroll-behavior: contain;
+}
+#warpx-panel .wx-dot {
+  flex: 0 0 auto;
+  width: .55em;
+  height: .55em;
+  margin-top: .42em;
+  border-radius: 50%;
+  background: #607089;
+  box-shadow: 0 0 0 .18em rgba(96, 112, 137, .14);
+}
+#warpx-panel .wx-dot.ready { background: var(--wx-accent); box-shadow: 0 0 0 .18em rgba(108, 178, 255, .16); }
+#warpx-panel .wx-dot.ok { background: var(--wx-ok); box-shadow: 0 0 0 .18em rgba(55, 192, 138, .18); }
+#warpx-panel .wx-dot.err { background: var(--wx-err); box-shadow: 0 0 0 .18em rgba(238, 115, 130, .18); }
+#warpx-panel .wx-dot.busy { background: var(--wx-warn); box-shadow: 0 0 0 .18em rgba(224, 166, 60, .18); }
+#warpx-panel .wx-btn { flex: 0 0 auto; display: block; width: 100%; text-align: center; font-weight: 600; }
+#warpx-panel .wx-primary {
+  background: linear-gradient(180deg, #4a86ea, #3a72d0);
+  border-color: #4f89e8;
+  color: #fff;
+}
+#warpx-panel .wx-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #5a93f3, #4480da);
+  border-color: #629bef;
+}
+#warpx-panel .wx-success {
+  background: linear-gradient(180deg, #24ac80, #18886a);
+  border-color: #2bb98c;
+  color: #fff;
+}
+#warpx-panel .wx-success:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2cbb8d, #1c9576);
+  border-color: #34c897;
+}
+
+#warpx-panel .wx-grip { position: absolute; z-index: 30; background: transparent; touch-action: none; }
+#warpx-panel .wx-grip-n { top: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+#warpx-panel .wx-grip-s { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+#warpx-panel .wx-grip-e { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+#warpx-panel .wx-grip-w { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+#warpx-panel .wx-grip-ne,
+#warpx-panel .wx-grip-nw,
+#warpx-panel .wx-grip-se,
+#warpx-panel .wx-grip-sw { width: 13px; height: 13px; }
+#warpx-panel .wx-grip-ne { top: 0; right: 0; cursor: nesw-resize; }
+#warpx-panel .wx-grip-nw { top: 0; left: 0; cursor: nwse-resize; }
+#warpx-panel .wx-grip-se { bottom: 0; right: 0; cursor: nwse-resize; }
+#warpx-panel .wx-grip-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+#warpx-panel .wx-grip-se::after,
+#warpx-panel .wx-grip-sw::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid rgba(124, 196, 255, .5);
+  border-bottom: 2px solid rgba(124, 196, 255, .5);
+}
+#warpx-panel .wx-grip-se::after { right: 2px; bottom: 2px; }
+#warpx-panel .wx-grip-sw::after { left: 2px; bottom: 2px; border-right: none; border-left: 2px solid rgba(124, 196, 255, .5); }
+#warpx-panel .wx-grip-ne::after,
+#warpx-panel .wx-grip-nw::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid rgba(124, 196, 255, .5);
+  border-top: 2px solid rgba(124, 196, 255, .5);
+}
+#warpx-panel .wx-grip-ne::after { right: 2px; top: 2px; }
+#warpx-panel .wx-grip-nw::after { left: 2px; top: 2px; border-right: none; border-left: 2px solid rgba(124, 196, 255, .5); }
+
+/* 面板自己被拖窄时的降级：按容器宽度，不按视口 */
+@media (prefers-reduced-motion: reduce) {
+  #warpx-panel,
+  #warpx-panel * { animation: none !important; transition: none !important; }
+}
+
+@container (max-width: 40em) {
+  #warpx-panel .wx-cols { flex-direction: column; }
+  #warpx-panel .wx-left { flex: 0 0 auto; max-width: none; max-height: 42%; min-height: 5.5em; }
+  #warpx-panel .wx-acts button { padding: .1em .38em; font-size: .82em; }
+  #warpx-panel .wx-status { font-size: .84em; grid-template-columns: repeat(auto-fit, minmax(5em, 1fr)); }
+}
+@container (max-width: 30em) {
+  /* 极窄时状态条排成 2×2，避免四项硬挤一行后每项都被截成“状…” */
+  #warpx-panel .wx-status { grid-template-columns: 1fr 1fr; }
+}
+@container (max-width: 24em) {
+  #warpx-panel .wx-dock-main { grid-template-columns: 1fr; }
+  #warpx-panel .wx-ver { display: none; }
+  #warpx-panel .wx-disc { display: none; }
+}
+</style></head><body>
+<div class="mock">
+  <h1>高二数学 · 单元测验（模拟页面）</h1>
+  <div class="sub">浅色层是模拟答题页；面板是修改后的真实模板 + 真实 CSS</div>
+  <div class="q"><div class="t">1. 若 a&gt;0，则函数 y=ax²+bx+c 的开口方向为（ ）</div>
+    <label><input type="radio" name="q1"> A. 向上</label>
+    <label><input type="radio" name="q1"> B. 向下</label></div>
+  <div class="q"><div class="t">2. 下列关于平行线的说法正确的是（ ）</div>
+    <label><input type="radio" name="q2"> A. 同位角相等</label>
+    <label><input type="radio" name="q2"> B. 内错角互补</label></div>
+</div>
+<div id="warpx-panel" class="wx-open" role="dialog" aria-label="warpX 控制面板" style="display:flex;width:780px;height:560px;left:40px;top:60px;--wx-fs:16px;--wx-alpha:.94">
+<div class="wx-header" data-drag>
+  <div class="wx-head-row">
+    <b class="wx-title">warpX <span class="wx-ver">v2.14.0</span></b>
+    <span class="wx-acts" data-acts>
+      <button data-act="start" title="按题库填答，不提交">填答</button>
+      <button data-act="submit" title="填完后提交试卷">提交</button>
+      <button data-act="pause" title="暂停自动填答">暂停</button>
+      <button data-act="reset" title="重置答题进度">重置</button>
+    </span>
+    <button class="wx-ico" data-min title="最小化为小长条">—</button>
+    <span class="wx-close" data-close title="隐藏面板">✕</span>
+  </div>
+  <div class="wx-disc-row">
+    <span class="wx-disc" data-disc title="本工具仅供个人学习与自测使用，请勿用于考试作弊等违规用途；分析结果请自行核对">仅用于自测学习，请勿违规使用，结果请自行核对</span>
+  </div>
+  <div class="wx-mini" data-mini>
+    <span class="wx-mini-dot"></span>
+    <span class="wx-mini-text">warpX运行中</span>
+    <button class="wx-ico" data-restore title="展开面板">⤢</button>
+  </div>
+</div>
+<div class="wx-body">
+  <div class="wx-cols">
+    <div class="wx-left">
+      <div class="wx-left-title">题库 <span class="wx-count" data-bank-count>0</span></div>
+      <div class="wx-table-wrap">
+        <div class="wx-empty" data-table-empty>暂无题库</div>
+        <table data-table class="wx-table" style="display:none">
+          <thead><tr><th>#</th><th>题干</th><th>答案</th></tr></thead>
+          <tbody data-table-body></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wx-right">
+      <div class="wx-scroll" data-scroll>
+        <div class="wx-status">
+          <span>状态 <b data-state>idle</b></span>
+          <span>进度 <b data-progress>0 / 0</b></span>
+          <span>填充 <b data-fill>0</b></span>
+          <span>HAR <b data-har>0</b></span>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">分析线索（可选）</span>
+            <span class="wx-toggle" data-hints-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv wx-hints-fields" data-hints-fields style="display:none">
+            <div class="wx-hint-note">填本人已知信息，仅用于过滤与排序已有记录，不联网。</div>
+            <label class="wx-label">姓名 / 考生</label>
+            <input class="wx-input" id="warpx-h-name" name="warpx-h-name" autocomplete="off" data-h-name placeholder="例如：张三">
+            <label class="wx-label">已知得分</label>
+            <input class="wx-input" id="warpx-h-score" name="warpx-h-score" autocomplete="off" data-h-score placeholder="例如：85，用于锁定对应的判卷响应">
+            <label class="wx-label">班级 / 学号 / 考试名（可选）</label>
+            <input class="wx-input" id="warpx-h-ref" name="warpx-h-ref" autocomplete="off" data-h-ref placeholder="例如：高二(3)班 / 20230101">
+            <label class="wx-label">预期题目数量（可选）</label>
+            <input class="wx-input" id="warpx-h-count" name="warpx-h-count" autocomplete="off" data-h-count placeholder="例如：15">
+            <label class="wx-check"><input type="checkbox" id="warpx-h-strict" name="warpx-h-strict" data-h-strict> 严格模式：只保留命中线索的记录</label>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">题库检测</span>
+            <span class="wx-toggle" data-html-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv" data-html-fields style="display:none">
+            <div class="wx-html-acts">
+              <button data-act="htmlAnalyze" class="wx-chip" title="按顺序扫窗口对象、题目容器与内联脚本，解析出题库">检测题库</button>
+              <button data-act="htmlReport" class="wx-chip" title="下载上一次的检测报告">导出报告</button>
+            </div>
+            <pre class="wx-report" data-html-report>尚未检测</pre>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">手动答案（自制卷）</span>
+            <span class="wx-toggle" data-manual-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv" data-manual-fields style="display:none">
+            <div class="wx-hint-note">页面不下发答案的自制卷：按题目顺序每行一个答案。选择填 A 或 ABD；判断填 对/错（默认 A=对 B=错）；填空填文本，多空用 | 分隔；留空该行跳过。</div>
+            <textarea class="wx-textarea" id="warpx-manual-answers" name="warpx-manual-answers" autocomplete="off" data-manual-answers placeholder="A&#10;56|34|汉&#10;自建试卷的答案……"></textarea>
+            <div class="wx-html-acts">
+              <button data-act="manualBank" class="wx-chip" title="把每行答案与页面题目列表按顺序配对，生成题库">按题目列表生成题库</button>
+            </div>
+            <div class="wx-muted" data-manual-info>尚未生成</div>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">请求拦截</span>
+            <span class="wx-toggle" data-ng-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv" data-ng-fields style="display:none">
+            <div class="wx-hint-note">开启后命中规则的请求不会发出，页面收到假 200 空响应；在此分析请求体，「放行」才真正发送并记录真实响应。页面跳转/链接导航拦不住。</div>
+            <label class="wx-label">拦截范围</label>
+            <select class="wx-input" id="warpx-ng-mode" name="warpx-ng-mode" autocomplete="off" data-ng-mode>
+              <option value="post">仅写类请求（POST/PUT/DELETE/PATCH）</option>
+              <option value="all">全部 fetch / XHR 请求</option>
+              <option value="match">仅关键词匹配</option>
+            </select>
+            <input class="wx-input" id="warpx-ng-match" name="warpx-ng-match" autocomplete="off" data-ng-match placeholder="关键词或 /正则/，匹配 URL 与请求体">
+            <label class="wx-label">假响应体（被拦时页面收到的内容）</label>
+            <input class="wx-input" id="warpx-ng-fake" name="warpx-ng-fake" autocomplete="off" data-ng-fake placeholder="{}" title="站点校验业务码报错（如 Business Error: code=undefined）时，改成站点期望的格式，如 {&quot;code&quot;:1}">
+            <div class="wx-muted" data-ng-count>未开启</div>
+            <div data-ng-list></div>
+            <pre class="wx-report" data-ng-report>点拦截条目的「分析」查看详情</pre>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-title">重放上次提交</div>
+          <div class="wx-info" data-full-info>等待抓取提交请求…</div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">自定义请求</span>
+            <span class="wx-toggle" data-adv-toggle>高级 ▾</span>
+          </div>
+          <div class="wx-simple" data-simple-fields></div>
+          <div class="wx-adv" data-adv-fields style="display:none">
+            <label class="wx-label">URL</label>
+            <input class="wx-input" id="warpx-f-url" name="warpx-f-url" autocomplete="off" data-f-url disabled>
+            <label class="wx-label">Method</label>
+            <input class="wx-input" id="warpx-f-method" name="warpx-f-method" autocomplete="off" data-f-method disabled>
+            <label class="wx-label">Headers (JSON)</label>
+            <textarea class="wx-textarea" id="warpx-f-headers" name="warpx-f-headers" autocomplete="off" data-f-headers disabled></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="wx-banner" data-banner style="display:none">
+  <span data-banner-text></span>
+  <button data-act="resume">继续</button>
+</div>
+<div class="wx-dock">
+  <div class="wx-dock-line"><span class="wx-dot" data-har-dot></span><span data-har-state>HAR 未捕获提交请求</span></div>
+  <div class="wx-dock-line"><span class="wx-dot" style="background:#8a93a6"></span><span data-session-state>会话 未接续</span></div>
+  <div class="wx-dock-acts">
+    <button data-act="harAnalyze" class="wx-chip" title="解析已捕获的 HAR">HAR分析</button>
+    <button data-act="harExport" class="wx-chip" title="导出已捕获的 HAR 文件">导出</button>
+    <button data-act="cursorToggle" class="wx-chip" title="点击/输入补齐指针与键盘事件链">光标模拟 开</button>
+    <button data-act="focusGuardToggle" class="wx-chip" title="覆写 hasFocus/visibilityState，页面始终认为自己有焦点">焦点保持 开</button>
+    <button data-act="stealthToggle" class="wx-chip" title="抹除 isTrusted/webdriver/toString 等自动化痕迹">反检测 开</button>
+    <button data-act="netGuardToggle" class="wx-chip wx-off" title="开启后命中规则的请求不发出去，留在面板分析">请求拦截 关</button>
+    <button data-act="sessionAuto" class="wx-chip wx-off" title="换域名后是否自动接续同一场答题（默认关，需手动点“接续本场”）">自动接续 关</button>
+    <button data-act="sessionMatch" class="wx-chip" title="立即匹配并恢复同一场答题（题库/进度/提交模板）">接续本场</button>
+    <button data-act="sessionEnd" class="wx-chip" title="结束并清除当前会话记录">结束本场</button>
+  </div>
+  <div class="wx-dock-main">
+    <button data-act="fullSubmit" class="wx-btn wx-primary" disabled title="原样重发你上次提交的请求；不保证正确答案，带一次性 token/签名时会被服务端拒绝">重放上次提交</button>
+    <button data-act="customSend" class="wx-btn wx-success" disabled>发送自定义请求</button>
+  </div>
+</div>
+<div class="wx-grip wx-grip-n" data-r="n"></div>
+<div class="wx-grip wx-grip-s" data-r="s"></div>
+<div class="wx-grip wx-grip-e" data-r="e"></div>
+<div class="wx-grip wx-grip-w" data-r="w"></div>
+<div class="wx-grip wx-grip-ne" data-r="ne"></div>
+<div class="wx-grip wx-grip-nw" data-r="nw"></div>
+<div class="wx-grip wx-grip-se" data-r="se"></div>
+<div class="wx-grip wx-grip-sw" data-r="sw"></div><script>
+(function(){
+  var p=document.getElementById('warpx-panel'); function q(s){return p.querySelector(s);}
+  var rows=[
+    ['1','若 a>0，则函数 y=ax²+bx+c 的开口方向为','A'],
+    ['2','下列关于平行线的说法正确的是','A'],
+    ['3','已知向量 a=(1,2)，b=(2,-1)，则 a·b =','0'],
+    ['4','函数 f(x)=x³ 的单调递增区间是','(-∞,+∞)'],
+    ['5','已知集合 A={1,2}，B={2,3}，则 A∩B =','{2}'],
+    ['6','sin30° = ','1/2']
+  ];
+  q('[data-table-body]').innerHTML=rows.map(function(r){
+    return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('');
+  q('[data-table]').style.display='';
+  q('[data-table-empty]').style.display='none';
+  q('[data-bank-count]').textContent=rows.length;
+  q('[data-state]').textContent='waiting';
+  q('[data-progress]').textContent='6 / 6';
+  q('[data-fill]').textContent='6';
+  q('[data-har]').textContent='23';
+  q('[data-act="fullSubmit"]').disabled=false;
+  q('[data-har-state]').textContent='HAR 已捕获提交请求（POST /api/exam/submit）';
+  q('[data-har-dot]').style.background='#37c08a';
+  q('[data-session-state]').textContent='会话 s-8f2a · 已覆盖 2 个域名';
+  q('[data-full-info]').textContent='POST https://exam.example.com/api/exam/submit · 1.8 KB · 2026-11-29 10:21:07';
+  q('[data-banner]').style.display='flex';
+  q('[data-banner-text]').textContent='已填 6/6 题，请核对后点“提交”';
+  q('[data-html-report]').textContent='窗口对象扫描：命中 window.__QUIZ__（12 题，答案覆盖率 100%）\n内联脚本：3 个，其中 1 个含赋值式题库\n结论：已载入题库 12 题';
+  q('[data-html-fields]').style.display='';
+  q('[data-html-toggle]').textContent='收起 ▴';
+})();
+</script>
+</body></html>
+
+
+

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    width: 268px;
+    margin: 0;
+    padding: 12px 12px 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e6edf3;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(61, 126, 232, .18), transparent 62%),
+      #141824;
+  }
+  .hd { display: flex; align-items: baseline; justify-content: space-between; }
+  .name { color: #6cb2ff; font-weight: 700; }
+  .ver { color: #93a1b3; font-size: .86em; font-variant-numeric: tabular-nums; }
+  .clock { margin-top: 7px; display: flex; align-items: baseline; gap: 8px; }
+  #time {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+    color: #f4f8ff;
+  }
+  #date { color: #93a1b3; font-size: .84em; }
+  .rows { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    border: 1px solid rgba(70, 88, 114, .75);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .04);
+    min-width: 0;
+  }
+  .dot {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #607089;
+    box-shadow: 0 0 0 3px rgba(96, 112, 137, .14);
+  }
+  .dot.on { background: #37c08a; box-shadow: 0 0 0 3px rgba(55, 192, 138, .16); }
+  .dot.err { background: #ee7382; box-shadow: 0 0 0 3px rgba(238, 115, 130, .16); }
+  .k { flex: 0 0 auto; color: #93a1b3; }
+  .v {
+    margin-left: auto;
+    min-width: 0;
+    text-align: right;
+    color: #dbe6f3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #4f89e8;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #4a86ea, #3a72d0);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, opacity .15s;
+  }
+  button:hover:not(:disabled) { background: linear-gradient(180deg, #5a93f3, #4480da); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible { outline: 2px solid rgba(108, 178, 255, .7); outline-offset: 1px; }
+  button.danger { background: linear-gradient(180deg, #e2606f, #c94b5a); border-color: #e2606f; }
+  button.danger:hover:not(:disabled) { background: linear-gradient(180deg, #ef7280, #d55b6a); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.ghost {
+    margin-top: 6px;
+    border-color: rgba(120, 138, 160, .5);
+    background: transparent;
+    color: #93a1b3;
+    font-weight: 500;
+    padding: 5px 8px;
+  }
+  button.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .05); color: #dbe6f3; }
+  button.ghost[hidden] { display: none; }
+</style>
+</head>
+<body>
+  <div class="hd"><span class="name">warpX</span><span class="ver" id="ver">v2.6.0</span></div>
+  <div class="clock"><span id="time">--:--:--</span><span id="date"></span></div>
+  <div class="rows">
+    <div class="row"><span class="dot" id="plugDot"></span><span class="k">插件</span><span class="v" id="plug">检测中…</span></div>
+    <div class="row"><span class="dot" id="pageDot"></span><span class="k">页面</span><span class="v" id="page">—</span></div>
+  </div>
+  <button id="toggleUI" disabled>开启 warpX</button>
+  <button id="closeAll" class="ghost" hidden>关闭 warpX（停止监听）</button>
+  <script src="popup.js"></script>
+</body>
+</html>

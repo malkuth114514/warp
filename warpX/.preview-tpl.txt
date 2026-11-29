@@ -1,0 +1,162 @@
+﻿
+<div class="wx-header" data-drag>
+  <div class="wx-head-row">
+    <b class="wx-title">warpX <span class="wx-ver">v2.14.0</span></b>
+    <span class="wx-acts" data-acts>
+      <button data-act="start" title="按题库填答，不提交">填答</button>
+      <button data-act="submit" title="填完后提交试卷">提交</button>
+      <button data-act="pause" title="暂停自动填答">暂停</button>
+      <button data-act="reset" title="重置答题进度">重置</button>
+    </span>
+    <button class="wx-ico" data-min title="最小化为小长条">—</button>
+    <span class="wx-close" data-close title="隐藏面板">✕</span>
+  </div>
+  <div class="wx-disc-row">
+    <span class="wx-disc" data-disc title="本工具仅供个人学习与自测使用，请勿用于考试作弊等违规用途；分析结果请自行核对">仅用于自测学习，请勿违规使用，结果请自行核对</span>
+  </div>
+  <div class="wx-mini" data-mini>
+    <span class="wx-mini-dot"></span>
+    <span class="wx-mini-text">warpX运行中</span>
+    <button class="wx-ico" data-restore title="展开面板">⤢</button>
+  </div>
+</div>
+<div class="wx-body">
+  <div class="wx-cols">
+    <div class="wx-left">
+      <div class="wx-left-title">题库 <span class="wx-count" data-bank-count>0</span></div>
+      <div class="wx-table-wrap">
+        <div class="wx-empty" data-table-empty>暂无题库</div>
+        <table data-table class="wx-table" style="display:none">
+          <thead><tr><th>#</th><th>题干</th><th>答案</th></tr></thead>
+          <tbody data-table-body></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wx-right">
+      <div class="wx-scroll" data-scroll>
+        <div class="wx-status">
+          <span>状态 <b data-state>idle</b></span>
+          <span>进度 <b data-progress>0 / 0</b></span>
+          <span>填充 <b data-fill>0</b></span>
+          <span>HAR <b data-har>0</b></span>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">分析线索（可选）</span>
+            <span class="wx-toggle" data-hints-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv wx-hints-fields" data-hints-fields style="display:none">
+            <div class="wx-hint-note">填本人已知信息，仅用于过滤与排序已有记录，不联网。</div>
+            <label class="wx-label">姓名 / 考生</label>
+            <input class="wx-input" data-h-name placeholder="例如：张三">
+            <label class="wx-label">已知得分</label>
+            <input class="wx-input" data-h-score placeholder="例如：85，用于锁定对应的判卷响应">
+            <label class="wx-label">班级 / 学号 / 考试名（可选）</label>
+            <input class="wx-input" data-h-ref placeholder="例如：高二(3)班 / 20230101">
+            <label class="wx-label">预期题目数量（可选）</label>
+            <input class="wx-input" data-h-count placeholder="例如：15">
+            <label class="wx-check"><input type="checkbox" data-h-strict> 严格模式：只保留命中线索的记录</label>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">题库检测</span>
+            <span class="wx-toggle" data-html-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv" data-html-fields style="display:none">
+            <div class="wx-html-acts">
+              <button data-act="htmlAnalyze" class="wx-chip" title="按顺序扫窗口对象、题目容器与内联脚本，解析出题库">检测题库</button>
+              <button data-act="htmlReport" class="wx-chip" title="下载上一次的检测报告">导出报告</button>
+            </div>
+            <pre class="wx-report" data-html-report>尚未检测</pre>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">手动答案（自制卷）</span>
+            <span class="wx-toggle" data-manual-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv" data-manual-fields style="display:none">
+            <div class="wx-hint-note">页面不下发答案的自制卷：按题目顺序每行一个答案。选择填 A 或 ABD；判断填 对/错（默认 A=对 B=错）；填空填文本，多空用 | 分隔；留空该行跳过。</div>
+            <textarea class="wx-textarea" data-manual-answers placeholder="A&#10;56|34|汉&#10;自建试卷的答案……"></textarea>
+            <div class="wx-html-acts">
+              <button data-act="manualBank" class="wx-chip" title="把每行答案与页面题目列表按顺序配对，生成题库">按题目列表生成题库</button>
+            </div>
+            <div class="wx-muted" data-manual-info>尚未生成</div>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">请求拦截</span>
+            <span class="wx-toggle" data-ng-toggle>展开 ▾</span>
+          </div>
+          <div class="wx-adv" data-ng-fields style="display:none">
+            <div class="wx-hint-note">开启后命中规则的请求不会发出，页面收到假 200 空响应；在此分析请求体，「放行」才真正发送并记录真实响应。页面跳转/链接导航拦不住。</div>
+            <label class="wx-label">拦截范围</label>
+            <select class="wx-input" data-ng-mode>
+              <option value="post">仅写类请求（POST/PUT/DELETE/PATCH）</option>
+              <option value="all">全部 fetch / XHR 请求</option>
+              <option value="match">仅关键词匹配</option>
+            </select>
+            <input class="wx-input" data-ng-match placeholder="关键词或 /正则/，匹配 URL 与请求体">
+            <label class="wx-label">假响应体（被拦时页面收到的内容）</label>
+            <input class="wx-input" data-ng-fake placeholder="{}" title="站点校验业务码报错（如 Business Error: code=undefined）时，改成站点期望的格式，如 {&quot;code&quot;:1}">
+            <div class="wx-muted" data-ng-count>未开启</div>
+            <div data-ng-list></div>
+            <pre class="wx-report" data-ng-report>点拦截条目的「分析」查看详情</pre>
+          </div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-title">重放上次提交</div>
+          <div class="wx-info" data-full-info>等待抓取提交请求…</div>
+        </div>
+        <div class="wx-section">
+          <div class="wx-section-head">
+            <span class="wx-section-title">自定义请求</span>
+            <span class="wx-toggle" data-adv-toggle>高级 ▾</span>
+          </div>
+          <div class="wx-simple" data-simple-fields></div>
+          <div class="wx-adv" data-adv-fields style="display:none">
+            <label class="wx-label">URL</label>
+            <input class="wx-input" data-f-url disabled>
+            <label class="wx-label">Method</label>
+            <input class="wx-input" data-f-method disabled>
+            <label class="wx-label">Headers (JSON)</label>
+            <textarea class="wx-textarea" data-f-headers disabled></textarea>
+          </div>
+        </div>
+        <div class="wx-banner" data-banner style="display:none">
+          <span data-banner-text></span>
+          <button data-act="resume">继续</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="wx-dock">
+  <div class="wx-dock-line"><span class="wx-dot" data-har-dot></span><span data-har-state>HAR 未捕获提交请求</span></div>
+  <div class="wx-dock-line"><span class="wx-dot" style="background:#8a93a6"></span><span data-session-state>会话 未接续</span></div>
+  <div class="wx-dock-acts">
+    <button data-act="harAnalyze" class="wx-chip" title="解析已捕获的 HAR">HAR分析</button>
+    <button data-act="harExport" class="wx-chip" title="导出已捕获的 HAR 文件">导出</button>
+    <button data-act="cursorToggle" class="wx-chip" title="点击/输入补齐指针与键盘事件链">光标模拟 开</button>
+    <button data-act="focusGuardToggle" class="wx-chip" title="覆写 hasFocus/visibilityState，页面始终认为自己有焦点">焦点保持 开</button>
+    <button data-act="stealthToggle" class="wx-chip" title="抹除 isTrusted/webdriver/toString 等自动化痕迹">反检测 开</button>
+    <button data-act="netGuardToggle" class="wx-chip wx-off" title="开启后命中规则的请求不发出去，留在面板分析">请求拦截 关</button>
+    <button data-act="sessionAuto" class="wx-chip wx-off" title="换域名后是否自动接续同一场答题（默认关，需手动点“接续本场”）">自动接续 关</button>
+    <button data-act="sessionMatch" class="wx-chip" title="立即匹配并恢复同一场答题（题库/进度/提交模板）">接续本场</button>
+    <button data-act="sessionEnd" class="wx-chip" title="结束并清除当前会话记录">结束本场</button>
+  </div>
+  <div class="wx-dock-main">
+    <button data-act="fullSubmit" class="wx-btn wx-primary" disabled title="原样重发你上次提交的请求；不保证正确答案，带一次性 token/签名时会被服务端拒绝">重放上次提交</button>
+    <button data-act="customSend" class="wx-btn wx-success" disabled>发送自定义请求</button>
+  </div>
+</div>
+<div class="wx-grip wx-grip-n" data-r="n"></div>
+<div class="wx-grip wx-grip-s" data-r="s"></div>
+<div class="wx-grip wx-grip-e" data-r="e"></div>
+<div class="wx-grip wx-grip-w" data-r="w"></div>
+<div class="wx-grip wx-grip-ne" data-r="ne"></div>
+<div class="wx-grip wx-grip-nw" data-r="nw"></div>
+<div class="wx-grip wx-grip-se" data-r="se"></div>
+<div class="wx-grip wx-grip-sw" data-r="sw"></div>
